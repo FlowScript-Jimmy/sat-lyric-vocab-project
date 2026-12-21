@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAT 歌詞聽力記憶考場 | SAT Lyric Memory Quiz</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .lyric-highlight {
+      background: linear-gradient(120deg, #fef08a 0%, #fde047 100%);
+      color: #713f12;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="headphones" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">SAT 歌詞聽力記憶考場</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">前後 10 秒 MV 片段 × 5 選 1 陷阱辨識考核</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://app.notion.com/p/S-43958d38158680748299f7b02accba78" target="_blank" rel="noopener noreferrer"
+           class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>開啟我的 Notion</span>
+        </a>
+        <button id="btnOpenNotionImport" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>同步 Notion 單字</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+    <!-- VIEW 1: SETUP / RANGE SELECTION -->
+    <section id="setupView" class="space-y-5">
+      <!-- Intro & Stats Banner -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>已內建你的 34 個驗證 MV 單字（支援匯入 Notion 新增）</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">選定複習範圍，開始聽歌考核</h2>
+          <p class="text-xs sm:text-sm text-slate-600">每題自動播放目標單字<strong>前後 10 秒（約 15–20 秒）</strong>的 MV 片段，播畢解鎖 5 選 1 選擇題（含拼字陷阱、錯釋義陷阱與干擾單字）。</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 shrink-0 text-center">
+          <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
+            <div id="setupStatBank" class="text-lg font-extrabold text-slate-900">34</div>
+            <div class="text-[11px] text-slate-500">題庫總數</div>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-100">
+            <div id="setupStatSelected" class="text-lg font-extrabold text-indigo-600">34</div>
+            <div class="text-[11px] text-indigo-700">已選範圍</div>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-100">
+            <div id="setupStatWrong" class="text-lg font-extrabold text-rose-600">0</div>
+            <div class="text-[11px] text-rose-700">待複習錯題</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Range & Quiz Settings -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">快速範圍：</span>
+            <button data-preset="all" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition">全部單字</button>
+            <button data-preset="batch1" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition">第一批 (1–16)</button>
+            <button data-preset="batch2" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition">第二批 (17–34)</button>
+            <button data-preset="wrong" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">只考錯題</button>
+            <button data-preset="none" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 transition">取消全選</button>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs">
+            <span class="font-semibold text-slate-500">自訂編號：</span>
+            <input id="rangeFrom" type="number" min="1" value="1" class="w-16 px-2 py-1.5 border border-slate-200 rounded-lg text-center font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="text-slate-400">到</span>
+            <input id="rangeTo" type="number" min="1" value="34" class="w-16 px-2 py-1.5 border border-slate-200 rounded-lg text-center font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btnApplyRange" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold transition">套用</button>
+          </div>
+        </div>
+
+        <!-- Word Selection Grid -->
+        <div id="wordSelectionGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-72 overflow-y-auto custom-scrollbar p-1"></div>
+
+        <!-- Quiz Launch Bar -->
+        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+            <label class="flex items-center gap-2 font-medium text-slate-700">
+              <span>測驗題數：</span>
+              <select id="quizCountSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="5">5 題（快速暖身）</option>
+                <option value="10" selected>10 題（標準測驗）</option>
+                <option value="15">15 題（進階挑戰）</option>
+                <option value="999">全部已選單字</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none font-medium text-slate-700">
+              <input id="chkShuffle" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>隨機打亂順序</span>
+            </label>
+          </div>
+
+          <button id="btnStartQuiz" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md transition">
+            <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+            <span>開始聽歌記憶測驗</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: QUIZ ARENA -->
+    <section id="quizView" class="hidden space-y-5">
+      <!-- Quiz Top Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span id="quizProgressBadge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">第 1 / 10 題</span>
+          <span id="quizScoreBadge" class="text-xs sm:text-sm font-semibold text-slate-700">答對：0</span>
+        </div>
+        <button id="btnExitQuiz" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>返回設定</span>
+        </button>
+      </div>
+
+      <!-- YouTube +-10s Player Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+            <span id="quizSongLabel" class="text-sm font-bold text-slate-900">Artist — Song</span>
+          </div>
+          <span id="quizWindowBadge" class="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full">片段 00:00 → 00:20（20 秒）</span>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <!-- Responsive 16:9 Embedded YouTube Player Container -->
+          <div class="relative w-full aspect-video max-h-[360px] bg-slate-950 rounded-xl overflow-hidden shadow-inner mx-auto">
+            <img id="ytThumbBg" src="" alt="MV Cover" class="w-full h-full object-cover opacity-55" />
+            <div id="ytPlayerMount" class="hidden absolute inset-0 w-full h-full"></div>
+            <div id="ytStartOverlay" class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/60 to-slate-900/50 flex flex-col items-center justify-center p-4 text-center text-white">
+              <button id="btnPlayClipOverlay" class="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 flex items-center justify-center shadow-lg transition transform hover:scale-105 mb-3">
+                <i data-lucide="play" class="w-8 h-8 fill-white ml-1"></i>
+              </button>
+              <p id="ytOverlayTitle" class="text-sm sm:text-base font-bold">點擊在頁內播放該單字前後 10 秒 MV 片段</p>
+              <p id="ytOverlaySub" class="text-xs text-slate-200 mt-1">播完約 20 秒後自動停止並解鎖 5 選 1 測驗題</p>
+            </div>
+            <div id="ytErrorBanner" class="hidden absolute inset-x-0 bottom-0 bg-slate-950/95 text-white px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2 border-t border-slate-700">
+              <span id="ytErrorText" class="text-amber-300 font-medium">YouTube 限制了目前預覽環境的嵌入播放（錯誤碼 153）。</span>
+              <a id="ytErrorLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white font-semibold">改在 YouTube 開啟</a>
+            </div>
+          </div>
+
+          <!-- Progress & Countdown Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span id="clipStatusText" class="text-slate-600">準備播放 20 秒歌詞片段</span>
+              <span id="clipTimerText" class="text-indigo-600 font-bold">20s</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="clipProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Controls Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnReplayClip" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                <span>播放 / 重播 ±10 秒片段</span>
+              </button>
+              <button id="btnToggleHint" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>顯示填空歌詞提示</span>
+              </button>
+              <a id="btnOpenYtFallback" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-medium transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>無法嵌入？改開 YouTube</span>
+              </a>
+            </div>
+            <button id="btnUnlockNow" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">
+              <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+              <span>已聽完，立即出題</span>
+            </button>
+          </div>
+
+          <!-- Optional Masked Lyric Hint Box -->
+          <div id="maskedHintBox" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+            <span class="font-bold text-amber-800 mr-1">歌詞填空提示：</span>
+            <span id="maskedHintText" class="italic"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Option Multiple Choice Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm relative">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">選出剛剛這段歌詞中出現的「正確單字＋正確解釋」</h3>
+          <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">5 選 1（含拼字與釋義陷阱）</span>
+        </div>
+
+        <!-- Locked State Overlay -->
+        <div id="optionsLockedBanner" class="py-10 px-4 text-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 space-y-2">
+          <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 mx-auto flex items-center justify-center">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <p class="text-sm font-bold text-slate-800">請先播放上方 ±10 秒 MV 片段</p>
+          <p class="text-xs text-slate-500">播完這 15–20 秒後會自動解鎖 5 個選項，或可點擊「已聽完，立即出題」提前作答。</p>
+        </div>
+
+        <!-- 5 Options Container -->
+        <div id="optionsList" class="hidden space-y-2.5"></div>
+
+        <!-- Post-Answer Feedback Panel -->
+        <div id="feedbackPanel" class="hidden mt-5 p-4 rounded-xl border space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div id="feedbackTitle" class="text-sm sm:text-base font-extrabold"></div>
+              <p id="feedbackDetail" class="text-xs sm:text-sm leading-relaxed"></p>
+            </div>
+            <button id="btnNextQuestion" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              <span id="nextBtnLabel">下一題</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="pt-3 border-t border-black/10 space-y-1.5 text-xs sm:text-sm">
+            <p class="text-slate-800"><strong>完整歌詞：</strong><span id="feedbackLyric" class="italic"></span></p>
+            <p class="text-slate-600"><strong>SAT 例句：</strong><span id="feedbackExample"></span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SUMMARY & DIAGNOSTICS -->
+    <section id="summaryView" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white mx-auto flex items-center justify-center shadow-md">
+          <i data-lucide="award" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">測驗完成！記憶診斷報告</h2>
+          <p id="summarySubtitle" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto pt-2">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+            <div id="sumAccuracy" class="text-2xl font-extrabold text-emerald-700">0%</div>
+            <div class="text-xs font-medium text-emerald-800 mt-0.5">總正確率</div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
+            <div id="sumTrapSpell" class="text-2xl font-extrabold text-amber-700">0</div>
+            <div class="text-xs font-medium text-amber-800 mt-0.5">中了拼字陷阱</div>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
+            <div id="sumTrapDef" class="text-2xl font-extrabold text-rose-700">0</div>
+            <div class="text-xs font-medium text-rose-800 mt-0.5">中了錯釋義陷阱</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+            <div id="sumTrapDiff" class="text-2xl font-extrabold text-slate-700">0</div>
+            <div class="text-xs font-medium text-slate-600 mt-0.5">誤選干擾單字</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btnRetryWrong" class="hidden inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>只重考本次答錯單字</span>
+          </button>
+          <button id="btnBackToSetup" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm transition">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <span>重新選定範圍</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="px-5 py-3.5 border-b border-slate-100 font-bold text-sm text-slate-900">本次作答明細</div>
+        <div id="summaryList" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- NOTION IMPORT MODAL -->
+  <div id="notionImportModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full overflow-hidden border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4 text-indigo-600"></i>
+          <span>從 Notion 同步你的生詞本</span>
+        </h2>
+        <button id="btnCloseNotionModal" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto custom-scrollbar">
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900 leading-relaxed flex items-start justify-between gap-3">
+          <span>從你的 Notion 表格直接框選複製貼在下方，或上傳 Notion 匯出的 CSV 檔，系統會自動解析單字、解釋、歌詞與 YouTube 秒數並生成 5 選 1 題目！</span>
+          <a href="https://app.notion.com/p/S-43958d38158680748299f7b02accba78" target="_blank" rel="noopener noreferrer"
+             class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-semibold hover:bg-indigo-100 transition">開 Notion</a>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">方式 1：上傳 Notion 匯出的 CSV 檔</label>
+          <input id="notionCsvFile" type="file" accept=".csv,.txt" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-700 cursor-pointer" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">方式 2：直接貼上 Notion 表格（支援 Markdown 表格或從 Notion 直接 Ctrl+C 貼上）</label>
+          <textarea id="notionPasteInput" rows="6" placeholder="| Word | POS | English Definition | 中文解釋 | Example | Song & Artist | Lyric | YouTube MV Link |&#10;| ephemeral | adj. | Lasting for a very short time. | 短暫的 | ... | Artist - Song | ... | https://www.youtube.com/watch?v=...&t=65s |" class="w-full p-3 text-xs font-mono border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
+        <button id="btnResetBank" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">重設回預設 34 字</button>
+        <div class="flex items-center gap-2">
+          <button id="btnCancelNotionModal" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">取消</button>
+          <button id="btnConfirmNotionImport" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">匯入並加入題庫</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">已完成</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sat_lyric_memory_quiz_v1';
+
+    // 34 Tool-Verified SAT Words (Batch 1: 16 + Batch 2: 18) with realistic spelling traps
+    const DEFAULT_WORD_BANK = [
+      // Batch 1 (1-16)
+      { id: 'v1', batch: 1, word: 'exuberance', misspelled: 'exuberence', pos: 'n.', enDef: 'The quality of being full of energy, excitement, and cheerfulness.', zhDef: '朝氣蓬勃、洋溢的熱情', example: 'The crowd greeted the championship team with infectious exuberance.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 97, lyric: "Well, to be truthful the blueprint's simply rage and youthful exuberance" },
+      { id: 'v2', batch: 1, word: 'omnipotent', misspelled: 'omnipotant', pos: 'adj.', enDef: 'Having unlimited power; able to do anything.', zhDef: '全能的、無所不能的', example: 'Ancient myths often portrayed the sky deity as an omnipotent ruler.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 177, lyric: "You rodent, I'm omnipotent" },
+      { id: 'v3', batch: 1, word: 'homage', misspelled: 'hommage', pos: 'n.', enDef: 'Special honor or respect shown publicly.', zhDef: '致敬、敬意', example: 'The director’s latest film pays homage to classic 1950s noir cinema.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 189, lyric: 'Pinch yourself in the arm and pay homage, pupil' },
+      { id: 'v4', batch: 1, word: 'futile', misspelled: 'futille', pos: 'adj.', enDef: 'Incapable of producing any useful result; pointless.', zhDef: '徒勞無功的、無效的', example: 'Without proper funding, attempts to repair the aging bridge proved futile.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 194, lyric: "It's me, my honesty's brutal / But it's honestly futile" },
+      { id: 'v5', batch: 1, word: 'innovative', misspelled: 'inovative', pos: 'adj.', enDef: 'Featuring new methods; advanced and original.', zhDef: '創新的、革新的', example: 'Her innovative approach to urban farming reduced water usage by half.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 269, lyric: "Innovative and I'm made of rubber" },
+      { id: 'v6', batch: 1, word: 'inadvertently', misspelled: 'inadvertantly', pos: 'adv.', enDef: 'Without intention; accidentally.', zhDef: '無意中、不經意地', example: 'The researcher inadvertently omitted two control samples from the chart.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 297, lyric: "It's curtains, I'm inadvertently hurtin' you" },
+      { id: 'v7', batch: 1, word: 'accolade', misspelled: 'acollade', pos: 'n.', enDef: 'An award or privilege granted as a special honor or acknowledgement of merit.', zhDef: '讚譽、榮譽獎項', example: 'The biochemist earned international accolades for her breakthrough vaccine.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 307, lyric: 'But look at the accolades these skills brung me' },
+      { id: 'v8', batch: 1, word: 'covert', misspelled: 'covurt', pos: 'adj.', enDef: 'Not openly acknowledged or displayed; secret.', zhDef: '隱蔽的、暗中的', example: 'Historians uncovered covert diplomatic letters exchanged before the treaty.', song: 'Anti-Hero', artist: 'Taylor Swift', videoId: 'b1kbLwvqugk', timestampSec: 93, lyric: 'Did you hear my covert narcissism I disguise as...' },
+      { id: 'v9', batch: 1, word: 'altruism', misspelled: 'alturism', pos: 'n.', enDef: 'Disinterested and selfless concern for the well-being of others.', zhDef: '利他主義、無私奉獻', example: 'Critics debated whether the donation stemmed from genuine altruism or publicity.', song: 'Anti-Hero', artist: 'Taylor Swift', videoId: 'b1kbLwvqugk', timestampSec: 97, lyric: '...altruism like some kind of congressman' },
+      { id: 'v10', batch: 1, word: 'inhibit', misspelled: 'inhibbit', pos: 'v.', enDef: 'To hinder, restrain, or prevent an action or process.', zhDef: '抑制、阻礙', example: 'Excessive soil salinity can severely inhibit the growth of coastal crops.', song: 'Believer', artist: 'Imagine Dragons', videoId: '7wtfhZwyrcc', timestampSec: 106, lyric: 'Ebbing and flowing, inhibited, limited, till it broke open' },
+      { id: 'v11', batch: 1, word: 'condone', misspelled: 'condown', pos: 'v.', enDef: 'To accept and allow behavior that is considered morally wrong or offensive.', zhDef: '寬恕、縱容', example: 'The committee emphasized that it would not condone plagiarism in any form.', song: 'The Search', artist: 'NF', videoId: 'fnlJw9H0xAM', timestampSec: 93, lyric: "Don't need pity givin' to me, but I can't condone" },
+      { id: 'v12', batch: 1, word: 'intricate', misspelled: 'intricite', pos: 'adj.', enDef: 'Very complicated or detailed.', zhDef: '錯綜複雜的、精細的', example: 'Archaeologists marveled at the intricate geometric patterns carved in stone.', song: 'The Search', artist: 'NF', videoId: 'fnlJw9H0xAM', timestampSec: 133, lyric: 'I can be critical, never typical, intricate with every syllable' },
+      { id: 'v13', batch: 1, word: 'tentative', misspelled: 'tentitive', pos: 'adj.', enDef: 'Not certain or fixed; provisional or hesitant.', zhDef: '暫定的、試探性的', example: 'The scientists offered a tentative conclusion pending further clinical trials.', song: 'The Search', artist: 'NF', videoId: 'fnlJw9H0xAM', timestampSec: 190, lyric: 'Dependable, can never be tentative' },
+      { id: 'v14', batch: 1, word: 'counterfeit', misspelled: 'counterfiet', pos: 'n./adj.', enDef: 'Made in exact imitation of something valuable with the intention to deceive.', zhDef: '偽造的、贗品', example: 'Museum curators used X-ray imaging to distinguish authentic paintings from counterfeit ones.', song: 'HUMBLE.', artist: 'Kendrick Lamar', videoId: 'tvTRZJ-4EyI', timestampSec: 18, lyric: "Finesse... with some counterfeits, but now I'm countin' this" },
+      { id: 'v15', batch: 1, word: 'fabricate', misspelled: 'fabracate', pos: 'v.', enDef: 'To invent or concoct something, typically with deceitful intent; or to construct.', zhDef: '捏造、虛構；製造', example: 'The journalist was dismissed after editors discovered he had fabricated quotes.', song: 'HUMBLE.', artist: 'Kendrick Lamar', videoId: 'tvTRZJ-4EyI', timestampSec: 122, lyric: "I don't fabricate it, aye, most of y'all be fakin', aye" },
+      { id: 'v16', batch: 1, word: 'elaborate', misspelled: 'elaberate', pos: 'v./adj.', enDef: 'To develop or present a theory or detail further; or involving many careful parts.', zhDef: '詳盡闡述；精巧複雜的', example: 'During the Q&A, the author was asked to elaborate on her historical sources.', song: 'HUMBLE.', artist: 'Kendrick Lamar', videoId: 'tvTRZJ-4EyI', timestampSec: 126, lyric: "I stay modest 'bout it, aye, she elaborate it, aye" },
+
+      // Batch 2 (17-34)
+      { id: 'v17', batch: 2, word: 'stagnant', misspelled: 'stagnent', pos: 'adj.', enDef: 'Showing no activity; dull and sluggish.', zhDef: '停滯的、不流動的', example: 'Targeted investment was proposed to revive the stagnant sector.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 33, lyric: "30 years you been draggin' your feet / Tellin' me I'm the reason we're stagnant" },
+      { id: 'v18', batch: 2, word: 'waver', misspelled: 'waiver', pos: 'v.', enDef: 'To become unsteady or indecisive between choices.', zhDef: '動搖、猶豫不決', example: 'Her resolve to finish the research never wavered despite setbacks.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 132, lyric: "It's a person that would never waver / Or change who they are" },
+      { id: 'v19', batch: 2, word: 'credibility', misspelled: 'credability', pos: 'n.', enDef: 'The quality of being trusted and believed in.', zhDef: '可信度、公信力', example: 'Unverified citations can quickly erode a journal’s credibility.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 132, lyric: 'Just to try and gain some credibility' },
+      { id: 'v20', batch: 2, word: 'validation', misspelled: 'valadation', pos: 'n.', enDef: 'Recognition or affirmation that a person or claim is valid.', zhDef: '驗證、認可', example: 'Independent trials provided scientific validation for the hypothesis.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 170, lyric: "Lookin' for some validation" },
+      { id: 'v21', batch: 2, word: 'insidious', misspelled: 'insiduous', pos: 'adj.', enDef: 'Proceeding in a gradual, subtle way, but with harmful effects.', zhDef: '潛伏的、暗中危害的', example: 'Chronic stress can have an insidious impact on heart health.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 181, lyric: 'Insidious is blind inception' },
+      { id: 'v22', batch: 2, word: 'anguish', misspelled: 'angwish', pos: 'n.', enDef: 'Severe mental or physical pain or suffering.', zhDef: '極度痛苦、煎熬', example: 'The letters reveal the author’s quiet anguish during exile.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 263, lyric: '30 years of broken, 30 years of anguish' },
+      { id: 'v23', batch: 2, word: 'torment', misspelled: 'tormant', pos: 'n.', enDef: 'Severe physical or mental suffering.', zhDef: '折磨、苦痛', example: 'The protagonist endures years of guilt and inner torment.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 277, lyric: '30 years of suffering, 30 years of torment' },
+      { id: 'v24', batch: 2, word: 'mayhem', misspelled: 'mayham', pos: 'n.', enDef: 'Violent or damaging disorder; chaos.', zhDef: '大混亂、騷動', example: 'A sudden power outage caused brief mayhem at the transit hub.', song: 'Not Afraid', artist: 'Eminem', videoId: 'j5-yKhDd64s', timestampSec: 30, lyric: "I'ma let you stop me from causin' mayhem" },
+      { id: 'v25', batch: 2, word: 'relapse', misspelled: 'relaps', pos: 'n./v.', enDef: 'A deterioration in health or return to a worse state after improvement.', zhDef: '復發、故態復萌', example: 'Consistent follow-up care lowers the risk of a medical relapse.', song: 'Not Afraid', artist: 'Eminem', videoId: 'j5-yKhDd64s', timestampSec: 46, lyric: 'From Infinite down to the last Relapse album...' },
+      { id: 'v26', batch: 2, word: 'subliminally', misspelled: 'subliminaly', pos: 'adv.', enDef: 'Below the threshold of conscious awareness.', zhDef: '潛意識地、下意識地', example: 'Subtle background music can subliminally shape shopper behavior.', song: 'Not Afraid', artist: 'Eminem', videoId: 'j5-yKhDd64s', timestampSec: 179, lyric: 'Admittedly I probably did it subliminally for you' },
+      { id: 'v27', batch: 2, word: 'solemnly', misspelled: 'sollemnly', pos: 'adv.', enDef: 'In a formal, dignified, and serious manner.', zhDef: '莊嚴地、鄭重地', example: 'Witnesses solemnly affirmed that their testimony was accurate.', song: 'Not Afraid', artist: 'Eminem', videoId: 'j5-yKhDd64s', timestampSec: 205, lyric: "So I solemnly swear / To always treat this roof like my daughter's" },
+      { id: 'v28', batch: 2, word: 'behold', misspelled: 'behoold', pos: 'v.', enDef: 'To see or observe something impressive or remarkable.', zhDef: '目睹、凝視', example: 'Travelers climbed before dawn to behold the valley emerging from mist.', song: 'Enemy', artist: 'Imagine Dragons x J.I.D', videoId: 'D9G1VOjN_84', timestampSec: 44, lyric: "I'm searching to behold the stories that are told" },
+      { id: 'v29', batch: 2, word: 'catastrophe', misspelled: 'catastrophy', pos: 'n.', enDef: 'An event causing great and often sudden damage or suffering.', zhDef: '大災難、浩劫', example: 'Early warning buoys helped avert a coastal catastrophe.', song: 'Enemy', artist: 'Imagine Dragons x J.I.D', videoId: 'D9G1VOjN_84', timestampSec: 152, lyric: 'I blasted off the planet rock to cause catastrophe' },
+      { id: 'v30', batch: 2, word: 'havoc', misspelled: 'havock', pos: 'n.', enDef: 'Widespread destruction or great confusion and disorder.', zhDef: '嚴重破壞、浩劫', example: 'Invasive beetles can wreak havoc on native pine forests.', song: 'Enemy', artist: 'Imagine Dragons x J.I.D', videoId: 'D9G1VOjN_84', timestampSec: 156, lyric: 'Had I thought about wreaking havoc on an opposition' },
+      { id: 'v31', batch: 2, word: 'consequence', misspelled: 'consequense', pos: 'n.', enDef: 'A result or effect of an action or condition.', zhDef: '後果、結果', example: 'Urban sprawl had the unintended consequence of fragmenting habitats.', song: 'Natural', artist: 'Imagine Dragons', videoId: '0I647GU3Jsc', timestampSec: 15, lyric: 'Nothing ever comes without a consequence or cost' },
+      { id: 'v32', batch: 2, word: 'cutthroat', misspelled: 'cutthrote', pos: 'adj.', enDef: 'Fierce and intense; involving ruthless competition.', zhDef: '競爭殘酷的、無情的', example: 'The memoir recounts her rise in the cutthroat world of publishing.', song: 'Natural', artist: 'Imagine Dragons', videoId: '0I647GU3Jsc', timestampSec: 59, lyric: 'Living your life cutthroat / You gotta be so cold' },
+      { id: 'v33', batch: 2, word: 'paranoia', misspelled: 'paranoiya', pos: 'n.', enDef: 'Unjustified suspicion and mistrust of other people.', zhDef: '偏執、多疑', example: 'Political paranoia led the regime to censor even harmless satire.', song: 'Let You Down', artist: 'NF', videoId: 'fbHbTBP_u7U', timestampSec: 42, lyric: "Paranoia, what did I do wrong this time, that's parents for you" },
+      { id: 'v34', batch: 2, word: 'linger', misspelled: 'lingger', pos: 'v.', enDef: 'To stay in a place longer than necessary; to be slow to disappear.', zhDef: '徘徊、久久不散', example: 'Questions about the study’s sample size continued to linger.', song: 'cardigan', artist: 'Taylor Swift', videoId: 'K-a8s8OLBSE', timestampSec: 167, lyric: "But I knew you'd linger like a tattoo kiss" }
+    ];
+
+    // Extra SAT distractor pool so even small custom ranges always have rich unrelated SAT words
+    const EXTRA_DISTRACTORS = [
+      { word: 'ephemeral', pos: 'adj.', enDef: 'Lasting for a very short time.', zhDef: '短暫的、轉瞬即逝的' },
+      { word: 'pragmatic', pos: 'adj.', enDef: 'Dealing with things sensibly and realistically.', zhDef: '務實的、講求實效的' },
+      { word: 'ambivalent', pos: 'adj.', enDef: 'Having mixed feelings or contradictory ideas.', zhDef: '矛盾的、猶豫不決的' },
+      { word: 'ubiquitous', pos: 'adj.', enDef: 'Present, appearing, or found everywhere.', zhDef: '無所不在的' },
+      { word: 'mitigate', pos: 'v.', enDef: 'To make less severe, serious, or painful.', zhDef: '減輕、緩和' },
+      { word: 'eloquent', pos: 'adj.', enDef: 'Fluent or persuasive in speaking or writing.', zhDef: '雄辯的、有說服力的' },
+      { word: 'skeptical', pos: 'adj.', enDef: 'Not easily convinced; having doubts or reservations.', zhDef: '懷疑的、持保留態度的' },
+      { word: 'resilient', pos: 'adj.', enDef: 'Able to withstand or recover quickly from difficult conditions.', zhDef: '有韌性的、能迅速恢復的' }
+    ];
+
+    let appState = {
+      wordBank: [],
+      selectedIds: new Set(),
+      wrongHistoryIds: new Set(),
+      ytApiReady: false,
+      ytPlayer: null,
+      quiz: {
+        queue: [],
+        index: 0,
+        phase: 'ready', // 'ready' | 'playing' | 'answering' | 'feedback'
+        clipStart: 0,
+        clipEnd: 20,
+        clipDuration: 20,
+        timerLeft: 20,
+        timerInterval: null,
+        options: [],
+        chosenIdx: -1,
+        results: [],
+        showHint: false
+      }
+    };
+
+    // Persistence
+    function loadSavedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.wordBank) && parsed.wordBank.length > 0) {
+            appState.wordBank = parsed.wordBank;
+          } else {
+            appState.wordBank = DEFAULT_WORD_BANK.map(x => ({ ...x }));
+          }
+          if (Array.isArray(parsed.wrongHistoryIds)) {
+            appState.wrongHistoryIds = new Set(parsed.wrongHistoryIds);
+          }
+          appState.selectedIds = new Set(appState.wordBank.map(w => w.id));
+          return;
+        }
+      } catch (e) {
+        // Fallback silently
+      }
+      appState.wordBank = DEFAULT_WORD_BANK.map(x => ({ ...x }));
+      appState.selectedIds = new Set(appState.wordBank.map(w => w.id));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          wordBank: appState.wordBank,
+          wrongHistoryIds: Array.from(appState.wrongHistoryIds)
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // Utilities
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // Auto-generate a realistic look-alike misspelling for any newly imported Notion word
+    function autoMisspell(word) {
+      const w = String(word || '').trim();
+      if (w.length < 4) return w + 'e';
+      const swaps = [
+        ['ance', 'ence'], ['ence', 'ance'], ['ant', 'ent'], ['ent', 'ant'],
+        ['ible', 'able'], ['able', 'ible'], ['ei', 'ie'], ['ie', 'ei'],
+        ['tion', 'sion'], ['ate', 'ete'], ['ous', 'us'], ['ly', 'ley']
+      ];
+      for (const [a, b] of swaps) {
+        if (w.toLowerCase().includes(a)) {
+          return w.replace(new RegExp(a, 'i'), b);
+        }
+      }
+      // Double a middle consonant or swap two adjacent letters
+      const mid = Math.floor(w.length / 2);
+      if (w[mid] !== w[mid - 1]) {
+        return w.slice(0, mid - 1) + w[mid] + w[mid - 1] + w.slice(mid + 1);
+      }
+      return w.slice(0, mid) + w[mid] + w.slice(mid);
+    }
+
+    function maskWordInLyric(lyric, word) {
+      const safe = escapeHtml(lyric || '');
+      if (!word) return safe;
+      const root = word.replace(/(ly|ed|ing|s)$/i, '');
+      const pat = root.length >= 4 ? root : word;
+      try {
+        const re = new RegExp('(' + pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-z]*)', 'gi');
+        return safe.replace(re, '<span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-mono font-bold">[ ______ ]</span>');
+      } catch (e) {
+        return safe;
+      }
+    }
+
+    function highlightWordInLyric(lyric, word) {
+      const safe = escapeHtml(lyric || '');
+      if (!word) return safe;
+      const root = word.replace(/(ly|ed|ing|s)$/i, '');
+      const pat = root.length >= 4 ? root : word;
+      try {
+        const re = new RegExp('(' + pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-z]*)', 'gi');
+        return safe.replace(re, '<span class="lyric-highlight">$1</span>');
+      } catch (e) {
+        return safe;
+      }
+    }
+
+    // Build the exact 5-option multiple choice structure requested by the user:
+    // 1. Correct word + Correct definition
+    // 2. Correct word + Wrong definition
+    // 3. Similar misspelled word + Correct definition
+    // 4. Completely different word #1 + its definition
+    // 5. Completely different word #2 + its definition
+    function buildFiveOptions(targetItem) {
+      const pool = [...appState.wordBank, ...EXTRA_DISTRACTORS].filter(
+        w => w.word.toLowerCase() !== targetItem.word.toLowerCase()
+      );
+      const picked = shuffleArray(pool).slice(0, 3);
+      const wrongDefSource = picked[0];
+      const diff1 = picked[1];
+      const diff2 = picked[2];
+
+      const misspelledWord = targetItem.misspelled || autoMisspell(targetItem.word);
+
+      const options = [
+        {
+          type: 'correct',
+          word: targetItem.word,
+          pos: targetItem.pos,
+          enDef: targetItem.enDef,
+          zhDef: targetItem.zhDef,
+          badgeText: '✓ 正確單字＋正確解釋'
+        },
+        {
+          type: 'wrong_def',
+          word: targetItem.word,
+          pos: targetItem.pos,
+          enDef: wrongDefSource.enDef,
+          zhDef: wrongDefSource.zhDef,
+          badgeText: '陷阱：正確單字，但解釋錯誤'
+        },
+        {
+          type: 'misspelled',
+          word: misspelledWord,
+          pos: targetItem.pos,
+          enDef: targetItem.enDef,
+          zhDef: targetItem.zhDef,
+          badgeText: '陷阱：相似單字，但拼字錯誤'
+        },
+        {
+          type: 'diff_1',
+          word: diff1.word,
+          pos: diff1.pos,
+          enDef: diff1.enDef,
+          zhDef: diff1.zhDef,
+          badgeText: '干擾：完全不同的單字'
+        },
+        {
+          type: 'diff_2',
+          word: diff2.word,
+          pos: diff2.pos,
+          enDef: diff2.enDef,
+          zhDef: diff2.zhDef,
+          badgeText: '干擾：完全不同的單字'
+        }
+      ];
+
+      return shuffleArray(options);
+    }
+
+    // View Switching
+    function showView(name) {
+      ['setupView', 'quizView', 'summaryView'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== name);
+      });
+      if (name !== 'quizView') {
+        stopClipTimer();
+        destroyYtPlayer();
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Render Setup View
+    function renderSetup() {
+      const total = appState.wordBank.length;
+      document.getElementById('setupStatBank').textContent = total;
+      document.getElementById('setupStatSelected').textContent = appState.selectedIds.size;
+      document.getElementById('setupStatWrong').textContent = appState.wrongHistoryIds.size;
+      document.getElementById('rangeTo').max = total;
+      document.getElementById('rangeFrom').max = total;
+
+      const grid = document.getElementById('wordSelectionGrid');
+      grid.innerHTML = appState.wordBank.map((item, idx) => {
+        const checked = appState.selectedIds.has(item.id);
+        const isWrong = appState.wrongHistoryIds.has(item.id);
+        return `
+          <label class="flex items-start gap-2 p-2.5 rounded-xl border cursor-pointer transition select-none ${
+            checked ? 'bg-indigo-50/70 border-indigo-300' : 'bg-white border-slate-200 hover:bg-slate-50'
+          }">
+            <input type="checkbox" data-word-id="${item.id}" ${checked ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-slate-900 truncate">${idx + 1}. ${escapeHtml(item.word)}</span>
+                ${isWrong ? '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0" title="曾答錯"></span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(item.artist)} · ${formatTime(item.timestampSec)}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Quiz Flow
+    function stopClipTimer() {
+      if (appState.quiz.timerInterval) {
+        clearInterval(appState.quiz.timerInterval);
+        appState.quiz.timerInterval = null;
+      }
+    }
+
+    function startQuizWithIds(idList) {
+      const selectedItems = appState.wordBank.filter(w => idList.includes(w.id));
+      if (selectedItems.length === 0) {
+        showToast('請至少勾選 1 個單字再開始測驗');
+        return;
+      }
+      const shuffle = document.getElementById('chkShuffle').checked;
+      const limit = parseInt(document.getElementById('quizCountSelect').value, 10) || 10;
+      const ordered = shuffle ? shuffleArray(selectedItems) : selectedItems;
+      const queue = ordered.slice(0, Math.min(limit, ordered.length));
+
+      appState.quiz = {
+        queue,
+        index: 0,
+        phase: 'ready',
+        clipStart: 0,
+        clipEnd: 20,
+        clipDuration: 20,
+        timerLeft: 20,
+        timerInterval: null,
+        options: [],
+        chosenIdx: -1,
+        results: [],
+        showHint: false
+      };
+
+      showView('quizView');
+      loadCurrentQuestion();
+    }
+
+    function loadCurrentQuestion() {
+      stopClipTimer();
+      const q = appState.quiz;
+      const item = q.queue[q.index];
+      const T = Math.max(0, parseInt(item.timestampSec, 10) || 0);
+      const clipStart = Math.max(0, T - 10);
+      const clipEnd = Math.max(clipStart + 15, T + 10);
+      const clipDuration = clipEnd - clipStart;
+
+      q.phase = 'ready';
+      q.clipStart = clipStart;
+      q.clipEnd = clipEnd;
+      q.clipDuration = clipDuration;
+      q.timerLeft = clipDuration;
+      q.options = buildFiveOptions(item);
+      q.chosenIdx = -1;
+      q.showHint = false;
+
+      const correctCount = q.results.filter(r => r.isCorrect).length;
+      document.getElementById('quizProgressBadge').textContent = `第 ${q.index + 1} / ${q.queue.length} 題`;
+      document.getElementById('quizScoreBadge').textContent = `答對：${correctCount}`;
+      document.getElementById('quizSongLabel').textContent = `${item.artist || 'Popular Song'} — ${item.song || 'MV'}`;
+      document.getElementById('quizWindowBadge').textContent = `片段 ${formatTime(clipStart)} → ${formatTime(clipEnd)}（${clipDuration} 秒）`;
+      document.getElementById('ytOverlaySub').textContent = `目標單字出現於 ${formatTime(T)}，將播放前後 10 秒共 ${clipDuration} 秒`;
+
+      const thumbEl = document.getElementById('ytThumbBg');
+      thumbEl.src = `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
+      thumbEl.onerror = () => { thumbEl.style.opacity = '0'; };
+      thumbEl.style.opacity = '0.55';
+      destroyYtPlayer();
+      document.getElementById('ytErrorBanner').classList.add('hidden');
+      document.getElementById('ytErrorLink').href = `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}&t=${clipStart}s`;
+      document.getElementById('ytStartOverlay').classList.remove('hidden');
+
+      document.getElementById('clipStatusText').textContent = `準備播放 ${clipDuration} 秒歌詞片段（點擊上方播放鍵開始）`;
+      document.getElementById('clipTimerText').textContent = `${clipDuration}s`;
+      document.getElementById('clipProgressBar').style.width = '0%';
+
+      document.getElementById('btnOpenYtFallback').href = `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}&t=${clipStart}s`;
+
+      document.getElementById('maskedHintBox').classList.add('hidden');
+      document.getElementById('maskedHintText').innerHTML = maskWordInLyric(item.lyric, item.word);
+
+      document.getElementById('optionsLockedBanner').classList.remove('hidden');
+      document.getElementById('optionsList').classList.add('hidden');
+      document.getElementById('feedbackPanel').classList.add('hidden');
+      document.getElementById('btnUnlockNow').classList.remove('hidden');
+
+      renderOptions();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Load official YouTube IFrame Player API
+    (function loadYouTubeIframeApi() {
+      if (window.YT && window.YT.Player) {
+        appState.ytApiReady = true;
+        return;
+      }
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        appState.ytApiReady = true;
+        if (typeof prevReady === 'function') prevReady();
+      };
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    })();
+
+    function destroyYtPlayer() {
+      if (appState.ytPlayer && typeof appState.ytPlayer.destroy === 'function') {
+        try { appState.ytPlayer.destroy(); } catch (e) {}
+      }
+      appState.ytPlayer = null;
+      const mountEl = document.getElementById('ytPlayerMount');
+      if (mountEl) {
+        mountEl.innerHTML = '';
+        mountEl.classList.add('hidden');
+      }
+    }
+
+    function startClipCountdown() {
+      stopClipTimer();
+      const q = appState.quiz;
+      if (q.phase === 'ready' || q.phase === 'playing') {
+        q.phase = 'playing';
+        q.timerLeft = q.clipDuration;
+        updateClipTimerUI();
+
+        q.timerInterval = setInterval(() => {
+          q.timerLeft--;
+          if (q.timerLeft <= 0) {
+            q.timerLeft = 0;
+            stopClipTimer();
+            if (appState.ytPlayer && typeof appState.ytPlayer.pauseVideo === 'function') {
+              try { appState.ytPlayer.pauseVideo(); } catch (e) {}
+            }
+            updateClipTimerUI();
+            unlockOptions();
+          } else {
+            updateClipTimerUI();
+          }
+        }, 1000);
+      }
+    }
+
+    function playCurrentClip() {
+      stopClipTimer();
+      destroyYtPlayer();
+      const q = appState.quiz;
+      const item = q.queue[q.index];
+      const mountEl = document.getElementById('ytPlayerMount');
+
+      document.getElementById('ytStartOverlay').classList.add('hidden');
+      document.getElementById('ytErrorBanner').classList.add('hidden');
+      mountEl.classList.remove('hidden');
+
+      if (appState.ytApiReady && window.YT && window.YT.Player) {
+        const innerId = 'yt_inner_' + Date.now();
+        mountEl.innerHTML = `<div id="${innerId}" class="w-full h-full"></div>`;
+        const playerVars = {
+          autoplay: 1,
+          start: q.clipStart,
+          end: q.clipEnd,
+          rel: 0,
+          playsinline: 1,
+          modestbranding: 1
+        };
+        if (window.location && window.location.origin && window.location.origin.startsWith('http')) {
+          playerVars.origin = window.location.origin;
+        }
+        try {
+          appState.ytPlayer = new window.YT.Player(innerId, {
+            width: '100%',
+            height: '100%',
+            videoId: item.videoId,
+            playerVars,
+            events: {
+              onReady: (ev) => {
+                try {
+                  const iframe = ev.target.getIframe();
+                  if (iframe) iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                  ev.target.playVideo();
+                } catch (e) {}
+              },
+              onStateChange: (ev) => {
+                if (ev.data === window.YT.PlayerState.ENDED && appState.quiz.phase === 'playing') {
+                  unlockOptions();
+                }
+              },
+              onError: (ev) => {
+                document.getElementById('ytErrorText').textContent =
+                  `YouTube 回傳嵌入限制（代碼 ${ev.data}），目前預覽環境可能無法直接內嵌播放這支 MV。`;
+                document.getElementById('ytErrorBanner').classList.remove('hidden');
+              }
+            }
+          });
+        } catch (e) {
+          mountFallbackIframe(mountEl, item.videoId, q.clipStart, q.clipEnd);
+        }
+      } else {
+        mountFallbackIframe(mountEl, item.videoId, q.clipStart, q.clipEnd);
+      }
+
+      startClipCountdown();
+    }
+
+    function mountFallbackIframe(mountEl, videoId, startSec, endSec) {
+      const originParam = (window.location && window.location.origin && window.location.origin.startsWith('http'))
+        ? '&origin=' + encodeURIComponent(window.location.origin)
+        : '';
+      const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?start=${startSec}&end=${endSec}&autoplay=1&playsinline=1&rel=0${originParam}`;
+      mountEl.innerHTML = `
+        <iframe
+          class="w-full h-full"
+          src="${embedUrl}"
+          title="YouTube MV Clip"
+          frameborder="0"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen>
+        </iframe>
+      `;
+    }
+
+    function updateClipTimerUI() {
+      const q = appState.quiz;
+      const elapsed = q.clipDuration - q.timerLeft;
+      const pct = q.clipDuration > 0 ? Math.min(100, Math.round((elapsed / q.clipDuration) * 100)) : 100;
+      document.getElementById('clipProgressBar').style.width = pct + '%';
+      document.getElementById('clipTimerText').textContent = q.timerLeft > 0 ? `剩餘 ${q.timerLeft}s` : '播放完畢！';
+      document.getElementById('clipStatusText').textContent = q.timerLeft > 0
+        ? '正在播放該單字前後 10 秒 MV 片段，請仔細聆聽...'
+        : '片段播放完成，請從下方 5 個選項中作答！';
+    }
+
+    function unlockOptions() {
+      stopClipTimer();
+      const q = appState.quiz;
+      if (q.phase === 'feedback') return;
+      q.phase = 'answering';
+      document.getElementById('optionsLockedBanner').classList.add('hidden');
+      document.getElementById('optionsList').classList.remove('hidden');
+      document.getElementById('btnUnlockNow').classList.add('hidden');
+      document.getElementById('clipProgressBar').style.width = '100%';
+      document.getElementById('clipTimerText').textContent = '已解鎖作答';
+      document.getElementById('clipStatusText').textContent = '請選出歌詞中出現的「正確單字＋正確解釋」';
+    }
+
+    function renderOptions() {
+      const q = appState.quiz;
+      const labels = ['A', 'B', 'C', 'D', 'E'];
+      const container = document.getElementById('optionsList');
+
+      container.innerHTML = q.options.map((opt, idx) => {
+        let cardClass = 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40';
+        let badgeHtml = '';
+
+        if (q.phase === 'feedback') {
+          if (opt.type === 'correct') {
+            cardClass = 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200';
+            badgeHtml = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">${opt.badgeText}</span>`;
+          } else if (idx === q.chosenIdx) {
+            cardClass = 'border-rose-500 bg-rose-50 ring-2 ring-rose-200';
+            badgeHtml = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">你選了：${opt.badgeText}</span>`;
+          } else {
+            cardClass = 'border-slate-200 bg-slate-50/70 opacity-75';
+            badgeHtml = `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">${opt.badgeText}</span>`;
+          }
+        }
+
+        return `
+          <button data-opt-idx="${idx}" ${q.phase === 'feedback' ? 'disabled' : ''}
+            class="option-btn w-full text-left p-3.5 rounded-xl border transition flex items-start gap-3 ${cardClass}">
+            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${labels[idx]}</span>
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-baseline gap-2">
+                  <span class="text-base font-extrabold text-slate-900">${escapeHtml(opt.word)}</span>
+                  <span class="text-xs font-semibold text-slate-500">${escapeHtml(opt.pos || '')}</span>
+                </div>
+                ${badgeHtml}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-snug">${escapeHtml(opt.enDef)}</p>
+              ${opt.zhDef ? `<p class="text-xs text-slate-500">${escapeHtml(opt.zhDef)}</p>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleSelectOption(idx) {
+      const q = appState.quiz;
+      if (q.phase !== 'answering') return;
+      const item = q.queue[q.index];
+      const chosen = q.options[idx];
+      const isCorrect = chosen.type === 'correct';
+
+      q.phase = 'feedback';
+      q.chosenIdx = idx;
+      q.results.push({
+        item,
+        chosenType: chosen.type,
+        chosenWord: chosen.word,
+        isCorrect
+      });
+
+      if (isCorrect) {
+        appState.wrongHistoryIds.delete(item.id);
+      } else {
+        appState.wrongHistoryIds.add(item.id);
+      }
+      saveData();
+
+      const correctCount = q.results.filter(r => r.isCorrect).length;
+      document.getElementById('quizScoreBadge').textContent = `答對：${correctCount}`;
+
+      renderOptions();
+
+      const panel = document.getElementById('feedbackPanel');
+      const titleEl = document.getElementById('feedbackTitle');
+      const detailEl = document.getElementById('feedbackDetail');
+
+      if (isCorrect) {
+        panel.className = 'mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50 space-y-3';
+        titleEl.className = 'text-sm sm:text-base font-extrabold text-emerald-800';
+        titleEl.textContent = `答對了！就是 ${item.word}（${item.zhDef}）`;
+        detailEl.className = 'text-xs sm:text-sm text-emerald-900 leading-relaxed';
+        detailEl.textContent = '你成功避開了拼字陷阱與錯誤解釋陷阱，記憶非常扎實！';
+      } else {
+        panel.className = 'mt-5 p-4 rounded-xl border border-rose-200 bg-rose-50 space-y-3';
+        titleEl.className = 'text-sm sm:text-base font-extrabold text-rose-800';
+        detailEl.className = 'text-xs sm:text-sm text-rose-900 leading-relaxed';
+        if (chosen.type === 'misspelled') {
+          titleEl.textContent = '差一點！你踩到了「相似但拼字錯誤」陷阱';
+          detailEl.textContent = `正確拼法是「${item.word}」，而不是「${chosen.word}」。已幫你加入待複習錯題。`;
+        } else if (chosen.type === 'wrong_def') {
+          titleEl.textContent = '答錯了！你踩到了「正確單字但解釋錯誤」陷阱';
+          detailEl.textContent = `單字確實是「${item.word}」，但正確意思應為「${item.zhDef}（${item.enDef}）」。已加入待複習錯題。`;
+        } else {
+          titleEl.textContent = '答錯了！這是完全不同的干擾單字';
+          detailEl.textContent = `這段歌詞出現的單字是「${item.word}」（${item.zhDef}），而不是「${chosen.word}」。已加入待複習錯題。`;
+        }
+      }
+
+      document.getElementById('feedbackLyric').innerHTML = highlightWordInLyric(item.lyric, item.word);
+      document.getElementById('feedbackExample').textContent = item.example || '—';
+      document.getElementById('nextBtnLabel').textContent = q.index + 1 >= q.queue.length ? '查看成績診斷' : '下一題';
+      panel.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderSummary() {
+      const results = appState.quiz.results;
+      const total = results.length;
+      const correct = results.filter(r => r.isCorrect).length;
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const trapSpell = results.filter(r => r.chosenType === 'misspelled').length;
+      const trapDef = results.filter(r => r.chosenType === 'wrong_def').length;
+      const trapDiff = results.filter(r => r.chosenType === 'diff_1' || r.chosenType === 'diff_2').length;
+
+      document.getElementById('summarySubtitle').textContent = `本次共考核 ${total} 個單字，答對 ${correct} 題，答錯 ${total - correct} 題`;
+      document.getElementById('sumAccuracy').textContent = acc + '%';
+      document.getElementById('sumTrapSpell').textContent = trapSpell;
+      document.getElementById('sumTrapDef').textContent = trapDef;
+      document.getElementById('sumTrapDiff').textContent = trapDiff;
+
+      const wrongResults = results.filter(r => !r.isCorrect);
+      const retryBtn = document.getElementById('btnRetryWrong');
+      retryBtn.classList.toggle('hidden', wrongResults.length === 0);
+
+      const listEl = document.getElementById('summaryList');
+      listEl.innerHTML = results.map(r => {
+        const ytLink = `https://www.youtube.com/watch?v=${encodeURIComponent(r.item.videoId)}&t=${Math.max(0, r.item.timestampSec - 10)}s`;
+        const statusBadge = r.isCorrect
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">答對</span>'
+          : r.chosenType === 'misspelled'
+            ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">拼字陷阱</span>'
+            : r.chosenType === 'wrong_def'
+              ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">錯釋義陷阱</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold">干擾單字</span>';
+
+        return `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                ${statusBadge}
+                <span class="font-bold text-slate-900">${escapeHtml(r.item.word)}</span>
+                <span class="text-xs text-slate-500">${escapeHtml(r.item.pos)} · ${escapeHtml(r.item.zhDef)}</span>
+              </div>
+              <p class="text-xs text-slate-600 italic">${escapeHtml(r.item.artist)} — ${escapeHtml(r.item.song)}: “${escapeHtml(r.item.lyric)}”</p>
+            </div>
+            <a href="${ytLink}" target="_blank" rel="noopener noreferrer"
+               class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200 transition">
+              <i data-lucide="play" class="w-3 h-3 fill-rose-600"></i>
+              <span>重聽片段</span>
+            </a>
+          </div>
+        `;
+      }).join('');
+
+      showView('summaryView');
+    }
+
+    // Notion Table / Markdown / CSV Parser
+    function extractYoutubeInfo(str) {
+      const text = String(str || '');
+      const idMatch = text.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      const timeMatch = text.match(/[?&]t=(\d+)/);
+      return {
+        videoId: idMatch ? idMatch[1] : '',
+        timestampSec: timeMatch ? parseInt(timeMatch[1], 10) : 0
+      };
+    }
+
+    function parseCsvLine(line) {
+      const res = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else { inQuotes = !inQuotes; }
+        } else if (ch === ',' && !inQuotes) {
+          res.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    function importFromNotionText(raw) {
+      const lines = String(raw || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        showToast('請貼上 Notion 表格內容或選擇 CSV 檔案');
+        return;
+      }
+
+      let imported = 0;
+      const existingByWord = new Map(appState.wordBank.map(w => [w.word.toLowerCase(), w]));
+
+      lines.forEach(line => {
+        if (/^\|?\s*[-:]+\s*\|/.test(line)) return; // Markdown separator row
+        let cols = [];
+        if (line.includes('|')) {
+          cols = line.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+        } else if (line.includes('\t')) {
+          cols = line.split('\t').map(c => c.trim());
+        } else {
+          cols = parseCsvLine(line);
+        }
+
+        if (cols.length < 4) return;
+        const wordClean = cols[0].replace(/\*\*/g, '').trim();
+        if (!wordClean || /^word$/i.test(wordClean)) return;
+
+        // Find YouTube URL anywhere in the row
+        const rowJoined = cols.join(' ');
+        const yt = extractYoutubeInfo(rowJoined);
+        if (!yt.videoId) return; // Require a YouTube MV link for audio clip quiz
+
+        const pos = cols[1] || '';
+        const enDef = cols[2] || '';
+        const zhDef = cols.length >= 8 ? cols[3] : '';
+        const example = cols.length >= 8 ? cols[4] : (cols[3] || '');
+        const songArtist = cols.length >= 8 ? cols[5] : (cols[4] || '');
+        const lyric = cols.length >= 8 ? cols[6] : (cols[5] || '');
+
+        let artist = 'Popular Artist';
+        let song = songArtist;
+        if (songArtist.includes(' - ')) {
+          const parts = songArtist.split(' - ');
+          artist = parts[0].trim();
+          song = parts.slice(1).join(' - ').trim();
+        } else if (songArtist.includes(' – ')) {
+          const parts = songArtist.split(' – ');
+          artist = parts[0].trim();
+          song = parts.slice(1).join(' – ').trim();
+        }
+
+        const key = wordClean.toLowerCase();
+        if (existingByWord.has(key)) {
+          const ex = existingByWord.get(key);
+          ex.enDef = enDef || ex.enDef;
+          ex.zhDef = zhDef || ex.zhDef;
+          ex.videoId = yt.videoId;
+          ex.timestampSec = yt.timestampSec;
+          if (lyric) ex.lyric = lyric;
+          appState.selectedIds.add(ex.id);
+        } else {
+          const newItem = {
+            id: 'notion_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            batch: 3,
+            word: wordClean,
+            misspelled: autoMisspell(wordClean),
+            pos,
+            enDef,
+            zhDef,
+            example,
+            song,
+            artist,
+            videoId: yt.videoId,
+            timestampSec: yt.timestampSec,
+            lyric
+          };
+          appState.wordBank.push(newItem);
+          existingByWord.set(key, newItem);
+          appState.selectedIds.add(newItem.id);
+        }
+        imported++;
+      });
+
+      if (imported === 0) {
+        showToast('未偵測到包含 YouTube MV 連結的有效單字列，請確認格式');
+        return;
+      }
+
+      saveData();
+      document.getElementById('notionImportModal').classList.add('hidden');
+      document.getElementById('notionPasteInput').value = '';
+      document.getElementById('notionCsvFile').value = '';
+      renderSetup();
+      showToast(`成功從 Notion 同步 ${imported} 筆含 MV 時間軸的單字！`);
+    }
+
+    // Event Wiring
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSavedData();
+      renderSetup();
+
+      // Preset range buttons
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.getAttribute('data-preset');
+          if (p === 'all') {
+            appState.selectedIds = new Set(appState.wordBank.map(w => w.id));
+          } else if (p === 'batch1') {
+            appState.selectedIds = new Set(appState.wordBank.filter(w => w.batch === 1).map(w => w.id));
+          } else if (p === 'batch2') {
+            appState.selectedIds = new Set(appState.wordBank.filter(w => w.batch === 2).map(w => w.id));
+          } else if (p === 'wrong') {
+            if (appState.wrongHistoryIds.size === 0) {
+              showToast('目前還沒有錯題紀錄！');
+              return;
+            }
+            appState.selectedIds = new Set(appState.wrongHistoryIds);
+          } else if (p === 'none') {
+            appState.selectedIds = new Set();
+          }
+          renderSetup();
+        });
+      });
+
+      // Custom range apply
+      document.getElementById('btnApplyRange').addEventListener('click', () => {
+        const total = appState.wordBank.length;
+        const from = Math.max(1, Math.min(total, parseInt(document.getElementById('rangeFrom').value, 10) || 1));
+        const to = Math.max(from, Math.min(total, parseInt(document.getElementById('rangeTo').value, 10) || total));
+        document.getElementById('rangeFrom').value = from;
+        document.getElementById('rangeTo').value = to;
+        appState.selectedIds = new Set(appState.wordBank.slice(from - 1, to).map(w => w.id));
+        renderSetup();
+        showToast(`已選定第 ${from} 到第 ${to} 個單字（共 ${to - from + 1} 字）`);
+      });
+
+      // Individual checkbox delegation
+      document.getElementById('wordSelectionGrid').addEventListener('change', e => {
+        const id = e.target.getAttribute('data-word-id');
+        if (!id) return;
+        if (e.target.checked) appState.selectedIds.add(id);
+        else appState.selectedIds.delete(id);
+        document.getElementById('setupStatSelected').textContent = appState.selectedIds.size;
+      });
+
+      // Start Quiz
+      document.getElementById('btnStartQuiz').addEventListener('click', () => {
+        startQuizWithIds(Array.from(appState.selectedIds));
+      });
+
+      // Quiz Controls
+      document.getElementById('btnExitQuiz').addEventListener('click', () => {
+        showView('setupView');
+        renderSetup();
+      });
+      document.getElementById('btnPlayClipOverlay').addEventListener('click', playCurrentClip);
+      document.getElementById('btnReplayClip').addEventListener('click', playCurrentClip);
+      document.getElementById('btnUnlockNow').addEventListener('click', unlockOptions);
+
+      document.getElementById('btnToggleHint').addEventListener('click', () => {
+        appState.quiz.showHint = !appState.quiz.showHint;
+        document.getElementById('maskedHintBox').classList.toggle('hidden', !appState.quiz.showHint);
+      });
+
+      document.getElementById('optionsList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-opt-idx]');
+        if (!btn || btn.disabled) return;
+        handleSelectOption(parseInt(btn.getAttribute('data-opt-idx'), 10));
+      });
+
+      document.getElementById('btnNextQuestion').addEventListener('click', () => {
+        const q = appState.quiz;
+        if (q.index + 1 >= q.queue.length) {
+          renderSummary();
+        } else {
+          q.index++;
+          loadCurrentQuestion();
+        }
+      });
+
+      // Summary buttons
+      document.getElementById('btnRetryWrong').addEventListener('click', () => {
+        const wrongIds = appState.quiz.results.filter(r => !r.isCorrect).map(r => r.item.id);
+        startQuizWithIds(wrongIds);
+      });
+      document.getElementById('btnBackToSetup').addEventListener('click', () => {
+        showView('setupView');
+        renderSetup();
+      });
+
+      // Notion Import Modal
+      document.getElementById('btnOpenNotionImport').addEventListener('click', () => {
+        document.getElementById('notionImportModal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      });
+      document.getElementById('btnCloseNotionModal').addEventListener('click', () => {
+        document.getElementById('notionImportModal').classList.add('hidden');
+      });
+      document.getElementById('btnCancelNotionModal').addEventListener('click', () => {
+        document.getElementById('notionImportModal').classList.add('hidden');
+      });
+      document.getElementById('notionCsvFile').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          document.getElementById('notionPasteInput').value = String(ev.target.result || '');
+          showToast('已讀取 CSV 檔案，請點擊「匯入並加入題庫」');
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('btnConfirmNotionImport').addEventListener('click', () => {
+        importFromNotionText(document.getElementById('notionPasteInput').value);
+      });
+      document.getElementById('btnResetBank').addEventListener('click', () => {
+        appState.wordBank = DEFAULT_WORD_BANK.map(x => ({ ...x }));
+        appState.selectedIds = new Set(appState.wordBank.map(w => w.id));
+        appState.wrongHistoryIds = new Set();
+        saveData();
+        document.getElementById('notionImportModal').classList.add('hidden');
+        renderSetup();
+        showToast('已重設回預設 34 個驗證 MV 單字');
+      });
+    });
+  </script>
+</body>
+</html>
