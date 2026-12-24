@@ -1,4 +1,4 @@
-# SAT 歌詞生詞本 & 聽力記憶考場 (SAT Lyric Vocab & Memory Quiz)
+# SAT 歌詞聽力記憶考場 (SAT Lyric Memory Quiz)
 
 這份專案包整理了目前已完成的原型前端、已驗證 YouTube MV 時間軸題庫資料與產品規格，方便接手工程師快速啟動、部署並擴充後端整合（Notion API / Apple Music API / 自動字幕時間軸管線）。
 
@@ -7,15 +7,16 @@
 ```text
 sat-lyric-vocab-project/
 ├── index.html                           # 【主考場】SAT 歌詞聽力記憶考場（前後 10 秒 MV 片段 + 5 選 1 陷阱題）
-├── vocab-notebook.html                  # 【生詞本】SAT 200 單字庫管理、上傳生詞、曲風偏好與 Notion CSV/MD 匯出
 ├── data/
-│   ├── verified_mv_words_34.json        # 34 個已驗證官方 YouTube MV 歌詞與精準秒數（含拼字陷阱字）
-│   └── sat_200_vocab.csv                # 完整 SAT 單字庫（UTF-8 BOM，可直接匯入 Notion Database）
+│   └── verified_mv_words_34.json        # 34 個已驗證官方 YouTube MV 歌詞與精準秒數（含拼字陷阱字）
 ├── docs/
-│   ├── sat_lyric_quiz_spec.md           # 記憶考場功能規格與狀態模型
-│   └── sat_vocab_lyric_notebook_spec.md # 生詞本工具規格書
+│   └── sat_lyric_quiz_spec.md           # 記憶考場功能規格與狀態模型
 └── README.md                            # 本交接文件
 ```
+
+> 單字清單（含記憶訣竅）統一放在 Notion 管理，不另做生詞本頁面。
+
+線上版本：https://flowscript-jimmy.github.io/sat-lyric-vocab-project/
 
 ## 本機啟動方式（重要：請透過 HTTP Server 開啟）
 
@@ -31,7 +32,6 @@ npx serve -l 8000 .
 
 啟動後於瀏覽器開啟：
 - 記憶考場：`http://localhost:8000/index.html`
-- 生詞本工具：`http://localhost:8000/vocab-notebook.html`
 
 > **部署建議**：直接將此資料夾部署至 Vercel、Netlify 或 GitHub Pages（提供正式 `https://` 網域），YouTube 頁內嵌入播放即可在桌機與手機正常運作。
 
@@ -64,4 +64,4 @@ npx serve -l 8000 .
 3. **Apple Music MusicKit JS 串接（選配）**
    - 透過 Apple Music API 動態讀取使用者近期常聽歌手，加權排序歌詞推薦結果。
 4. **資料持久化與帳號系統**
-   - 目前狀態存於瀏覽器 `localStorage`（key: `sat_lyric_memory_quiz_v1`、`sat_lyric_vocab_v1`），可平滑遷移至 Supabase / Firebase 以支援跨裝置複習。
+   - 目前狀態存於瀏覽器 `localStorage`（key: `sat_lyric_memory_quiz_v1`），可平滑遷移至 Supabase / Firebase 以支援跨裝置複習。
