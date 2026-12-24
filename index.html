@@ -203,6 +203,10 @@
                 <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
                 <span>播放 / 重播 ±10 秒片段</span>
               </button>
+              <button id="btnRewindClip" title="快捷鍵：R" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
+                <span>回到片段開頭再聽一次 (R)</span>
+              </button>
               <button id="btnToggleHint" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
                 <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                 <span>顯示填空歌詞提示</span>
@@ -866,6 +870,22 @@
       startClipCountdown();
     }
 
+    // Jump the existing player back to the clip start and play again,
+    // without rebuilding the player. Falls back to a full reload if needed.
+    function rewindCurrentClip() {
+      const q = appState.quiz;
+      const p = appState.ytPlayer;
+      if (p && typeof p.seekTo === 'function') {
+        try {
+          p.seekTo(q.clipStart, true);
+          p.playVideo();
+          if (q.phase === 'playing') startClipCountdown();
+          return;
+        } catch (e) {}
+      }
+      playCurrentClip();
+    }
+
     function mountFallbackIframe(mountEl, videoId, startSec, endSec) {
       const originParam = (window.location && window.location.origin && window.location.origin.startsWith('http'))
         ? '&origin=' + encodeURIComponent(window.location.origin)
@@ -1249,6 +1269,16 @@
       });
       document.getElementById('btnPlayClipOverlay').addEventListener('click', playCurrentClip);
       document.getElementById('btnReplayClip').addEventListener('click', playCurrentClip);
+      document.getElementById('btnRewindClip').addEventListener('click', rewindCurrentClip);
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'r' && e.key !== 'R') return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
+        if (document.getElementById('quizView')?.classList.contains('hidden')) return;
+        e.preventDefault();
+        rewindCurrentClip();
+      });
       document.getElementById('btnUnlockNow').addEventListener('click', unlockOptions);
 
       document.getElementById('btnToggleHint').addEventListener('click', () => {
