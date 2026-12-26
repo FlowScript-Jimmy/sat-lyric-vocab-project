@@ -8,7 +8,8 @@
 sat-lyric-vocab-project/
 ├── index.html                           # 【主考場】SAT 歌詞聽力記憶考場（前後 10 秒 MV 片段 + 5 選 1 陷阱題）
 ├── data/
-│   └── verified_mv_words_34.json        # 34 個已驗證官方 YouTube MV 歌詞與精準秒數（含拼字陷阱字）
+│   ├── notion_words.js                  # 【題庫】由 Notion「SAT」頁產生，List 1–16 有歌的 774 個單字（不含歌詞）
+│   └── verified_mv_words_34.json        # 最初的 34 個範例單字（網頁已不使用）
 ├── docs/
 │   └── sat_lyric_quiz_spec.md           # 記憶考場功能規格與狀態模型
 └── README.md                            # 本交接文件
@@ -44,7 +45,7 @@ npx serve -l 8000 .
 
 ### 2. 5 選 1 記憶陷阱題型 (`buildFiveOptions`)
 每題動態打亂並固定包含以下 5 種選項，作答後即時診斷使用者踩中哪一種陷阱：
-1. `correct`：正確單字 ＋ 正確英文／中文解釋
+1. `correct`：正確單字 ＋ 正確英文解釋
 2. `wrong_def`：正確單字 ＋ 錯誤解釋（取自其他 SAT 單字釋義）
 3. `misspelled`：相似但拼字錯誤的單字（優先使用人工設計的 `misspelled` 欄位，匯入字則由 `autoMisspell()` 生成）＋ 正確解釋
 4. `diff_1`：完全不同的 SAT 干擾單字 #1 ＋ 該字解釋
@@ -64,4 +65,4 @@ npx serve -l 8000 .
 3. **Apple Music MusicKit JS 串接（選配）**
    - 透過 Apple Music API 動態讀取使用者近期常聽歌手，加權排序歌詞推薦結果。
 4. **資料持久化與帳號系統**
-   - 目前狀態存於瀏覽器 `localStorage`（key: `sat_lyric_memory_quiz_v1`），可平滑遷移至 Supabase / Firebase 以支援跨裝置複習。
+   - 目前狀態存於瀏覽器 `localStorage`（key: `sat_lyric_memory_quiz_v2`），可平滑遷移至 Supabase / Firebase 以支援跨裝置複習。

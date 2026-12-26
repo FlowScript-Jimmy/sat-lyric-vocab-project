@@ -72,18 +72,18 @@
         <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>已內建你的 34 個驗證 MV 單字（支援匯入 Notion 新增）</span>
+            <span>題庫：你的 Notion List <span id="bankRange"></span>（有歌的單字）</span>
           </div>
           <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">選定複習範圍，開始聽歌考核</h2>
           <p class="text-xs sm:text-sm text-slate-600">每題自動播放目標單字<strong>前後 10 秒（約 15–20 秒）</strong>的 MV 片段，播畢解鎖 5 選 1 選擇題（含拼字陷阱、錯釋義陷阱與干擾單字）。</p>
         </div>
         <div class="grid grid-cols-3 gap-2 shrink-0 text-center">
           <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
-            <div id="setupStatBank" class="text-lg font-extrabold text-slate-900">34</div>
+            <div id="setupStatBank" class="text-lg font-extrabold text-slate-900">0</div>
             <div class="text-[11px] text-slate-500">題庫總數</div>
           </div>
           <div class="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-100">
-            <div id="setupStatSelected" class="text-lg font-extrabold text-indigo-600">34</div>
+            <div id="setupStatSelected" class="text-lg font-extrabold text-indigo-600">0</div>
             <div class="text-[11px] text-indigo-700">已選範圍</div>
           </div>
           <div class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-100">
@@ -99,8 +99,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-bold text-slate-500">快速範圍：</span>
             <button data-preset="all" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition">全部單字</button>
-            <button data-preset="batch1" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition">第一批 (1–16)</button>
-            <button data-preset="batch2" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition">第二批 (17–34)</button>
+            <select id="listUpTo" aria-label="選擇 List 1 到第幾個 List" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
             <button data-preset="wrong" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">只考錯題</button>
             <button data-preset="none" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 transition">取消全選</button>
           </div>
@@ -109,7 +108,7 @@
             <span class="font-semibold text-slate-500">自訂編號：</span>
             <input id="rangeFrom" type="number" min="1" value="1" class="w-16 px-2 py-1.5 border border-slate-200 rounded-lg text-center font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <span class="text-slate-400">到</span>
-            <input id="rangeTo" type="number" min="1" value="34" class="w-16 px-2 py-1.5 border border-slate-200 rounded-lg text-center font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="rangeTo" type="number" min="1" value="50" class="w-16 px-2 py-1.5 border border-slate-200 rounded-lg text-center font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <button id="btnApplyRange" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold transition">套用</button>
           </div>
         </div>
@@ -209,7 +208,7 @@
               </button>
               <button id="btnToggleHint" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
                 <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                <span>顯示填空歌詞提示</span>
+                <span>顯示單字提示</span>
               </button>
               <a id="btnOpenYtFallback" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer"
                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-medium transition">
@@ -225,7 +224,7 @@
 
           <!-- Optional Masked Lyric Hint Box -->
           <div id="maskedHintBox" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
-            <span class="font-bold text-amber-800 mr-1">歌詞填空提示：</span>
+            <span class="font-bold text-amber-800 mr-1">單字提示：</span>
             <span id="maskedHintText" class="italic"></span>
           </div>
         </div>
@@ -263,7 +262,7 @@
             </button>
           </div>
           <div class="pt-3 border-t border-black/10 space-y-1.5 text-xs sm:text-sm">
-            <p class="text-slate-800"><strong>完整歌詞：</strong><span id="feedbackLyric" class="italic"></span></p>
+            <p class="text-slate-800"><strong>出現在：</strong><span id="feedbackLyric" class="italic"></span></p>
             <p class="text-slate-600"><strong>SAT 例句：</strong><span id="feedbackExample"></span></p>
           </div>
         </div>
@@ -349,7 +348,7 @@
         </div>
       </div>
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
-        <button id="btnResetBank" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">重設回預設 34 字</button>
+        <button id="btnResetBank" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">重設回 Notion 題庫</button>
         <div class="flex items-center gap-2">
           <button id="btnCancelNotionModal" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">取消</button>
           <button id="btnConfirmNotionImport" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">匯入並加入題庫</button>
@@ -364,61 +363,13 @@
     <span id="toastMsg">已完成</span>
   </div>
 
+  <script src="data/notion_words.js"></script>
   <script>
-    const STORAGE_KEY = 'sat_lyric_memory_quiz_v1';
+    // v2: the bank changed from the 34 sample words to the Notion lists; saved v1 data is ignored
+    const STORAGE_KEY = 'sat_lyric_memory_quiz_v2';
 
-    // 34 Tool-Verified SAT Words (Batch 1: 16 + Batch 2: 18) with realistic spelling traps
-    const DEFAULT_WORD_BANK = [
-      // Batch 1 (1-16)
-      { id: 'v1', batch: 1, word: 'exuberance', misspelled: 'exuberence', pos: 'n.', enDef: 'The quality of being full of energy, excitement, and cheerfulness.', zhDef: '朝氣蓬勃、洋溢的熱情', example: 'The crowd greeted the championship team with infectious exuberance.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 97, lyric: "Well, to be truthful the blueprint's simply rage and youthful exuberance" },
-      { id: 'v2', batch: 1, word: 'omnipotent', misspelled: 'omnipotant', pos: 'adj.', enDef: 'Having unlimited power; able to do anything.', zhDef: '全能的、無所不能的', example: 'Ancient myths often portrayed the sky deity as an omnipotent ruler.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 177, lyric: "You rodent, I'm omnipotent" },
-      { id: 'v3', batch: 1, word: 'homage', misspelled: 'hommage', pos: 'n.', enDef: 'Special honor or respect shown publicly.', zhDef: '致敬、敬意', example: 'The director’s latest film pays homage to classic 1950s noir cinema.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 189, lyric: 'Pinch yourself in the arm and pay homage, pupil' },
-      { id: 'v4', batch: 1, word: 'futile', misspelled: 'futille', pos: 'adj.', enDef: 'Incapable of producing any useful result; pointless.', zhDef: '徒勞無功的、無效的', example: 'Without proper funding, attempts to repair the aging bridge proved futile.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 194, lyric: "It's me, my honesty's brutal / But it's honestly futile" },
-      { id: 'v5', batch: 1, word: 'innovative', misspelled: 'inovative', pos: 'adj.', enDef: 'Featuring new methods; advanced and original.', zhDef: '創新的、革新的', example: 'Her innovative approach to urban farming reduced water usage by half.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 269, lyric: "Innovative and I'm made of rubber" },
-      { id: 'v6', batch: 1, word: 'inadvertently', misspelled: 'inadvertantly', pos: 'adv.', enDef: 'Without intention; accidentally.', zhDef: '無意中、不經意地', example: 'The researcher inadvertently omitted two control samples from the chart.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 297, lyric: "It's curtains, I'm inadvertently hurtin' you" },
-      { id: 'v7', batch: 1, word: 'accolade', misspelled: 'acollade', pos: 'n.', enDef: 'An award or privilege granted as a special honor or acknowledgement of merit.', zhDef: '讚譽、榮譽獎項', example: 'The biochemist earned international accolades for her breakthrough vaccine.', song: 'Rap God', artist: 'Eminem', videoId: 'XbGs_qK2PQA', timestampSec: 307, lyric: 'But look at the accolades these skills brung me' },
-      { id: 'v8', batch: 1, word: 'covert', misspelled: 'covurt', pos: 'adj.', enDef: 'Not openly acknowledged or displayed; secret.', zhDef: '隱蔽的、暗中的', example: 'Historians uncovered covert diplomatic letters exchanged before the treaty.', song: 'Anti-Hero', artist: 'Taylor Swift', videoId: 'b1kbLwvqugk', timestampSec: 93, lyric: 'Did you hear my covert narcissism I disguise as...' },
-      { id: 'v9', batch: 1, word: 'altruism', misspelled: 'alturism', pos: 'n.', enDef: 'Disinterested and selfless concern for the well-being of others.', zhDef: '利他主義、無私奉獻', example: 'Critics debated whether the donation stemmed from genuine altruism or publicity.', song: 'Anti-Hero', artist: 'Taylor Swift', videoId: 'b1kbLwvqugk', timestampSec: 97, lyric: '...altruism like some kind of congressman' },
-      { id: 'v10', batch: 1, word: 'inhibit', misspelled: 'inhibbit', pos: 'v.', enDef: 'To hinder, restrain, or prevent an action or process.', zhDef: '抑制、阻礙', example: 'Excessive soil salinity can severely inhibit the growth of coastal crops.', song: 'Believer', artist: 'Imagine Dragons', videoId: '7wtfhZwyrcc', timestampSec: 106, lyric: 'Ebbing and flowing, inhibited, limited, till it broke open' },
-      { id: 'v11', batch: 1, word: 'condone', misspelled: 'condown', pos: 'v.', enDef: 'To accept and allow behavior that is considered morally wrong or offensive.', zhDef: '寬恕、縱容', example: 'The committee emphasized that it would not condone plagiarism in any form.', song: 'The Search', artist: 'NF', videoId: 'fnlJw9H0xAM', timestampSec: 93, lyric: "Don't need pity givin' to me, but I can't condone" },
-      { id: 'v12', batch: 1, word: 'intricate', misspelled: 'intricite', pos: 'adj.', enDef: 'Very complicated or detailed.', zhDef: '錯綜複雜的、精細的', example: 'Archaeologists marveled at the intricate geometric patterns carved in stone.', song: 'The Search', artist: 'NF', videoId: 'fnlJw9H0xAM', timestampSec: 133, lyric: 'I can be critical, never typical, intricate with every syllable' },
-      { id: 'v13', batch: 1, word: 'tentative', misspelled: 'tentitive', pos: 'adj.', enDef: 'Not certain or fixed; provisional or hesitant.', zhDef: '暫定的、試探性的', example: 'The scientists offered a tentative conclusion pending further clinical trials.', song: 'The Search', artist: 'NF', videoId: 'fnlJw9H0xAM', timestampSec: 190, lyric: 'Dependable, can never be tentative' },
-      { id: 'v14', batch: 1, word: 'counterfeit', misspelled: 'counterfiet', pos: 'n./adj.', enDef: 'Made in exact imitation of something valuable with the intention to deceive.', zhDef: '偽造的、贗品', example: 'Museum curators used X-ray imaging to distinguish authentic paintings from counterfeit ones.', song: 'HUMBLE.', artist: 'Kendrick Lamar', videoId: 'tvTRZJ-4EyI', timestampSec: 18, lyric: "Finesse... with some counterfeits, but now I'm countin' this" },
-      { id: 'v15', batch: 1, word: 'fabricate', misspelled: 'fabracate', pos: 'v.', enDef: 'To invent or concoct something, typically with deceitful intent; or to construct.', zhDef: '捏造、虛構；製造', example: 'The journalist was dismissed after editors discovered he had fabricated quotes.', song: 'HUMBLE.', artist: 'Kendrick Lamar', videoId: 'tvTRZJ-4EyI', timestampSec: 122, lyric: "I don't fabricate it, aye, most of y'all be fakin', aye" },
-      { id: 'v16', batch: 1, word: 'elaborate', misspelled: 'elaberate', pos: 'v./adj.', enDef: 'To develop or present a theory or detail further; or involving many careful parts.', zhDef: '詳盡闡述；精巧複雜的', example: 'During the Q&A, the author was asked to elaborate on her historical sources.', song: 'HUMBLE.', artist: 'Kendrick Lamar', videoId: 'tvTRZJ-4EyI', timestampSec: 126, lyric: "I stay modest 'bout it, aye, she elaborate it, aye" },
-
-      // Batch 2 (17-34)
-      { id: 'v17', batch: 2, word: 'stagnant', misspelled: 'stagnent', pos: 'adj.', enDef: 'Showing no activity; dull and sluggish.', zhDef: '停滯的、不流動的', example: 'Targeted investment was proposed to revive the stagnant sector.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 33, lyric: "30 years you been draggin' your feet / Tellin' me I'm the reason we're stagnant" },
-      { id: 'v18', batch: 2, word: 'waver', misspelled: 'waiver', pos: 'v.', enDef: 'To become unsteady or indecisive between choices.', zhDef: '動搖、猶豫不決', example: 'Her resolve to finish the research never wavered despite setbacks.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 132, lyric: "It's a person that would never waver / Or change who they are" },
-      { id: 'v19', batch: 2, word: 'credibility', misspelled: 'credability', pos: 'n.', enDef: 'The quality of being trusted and believed in.', zhDef: '可信度、公信力', example: 'Unverified citations can quickly erode a journal’s credibility.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 132, lyric: 'Just to try and gain some credibility' },
-      { id: 'v20', batch: 2, word: 'validation', misspelled: 'valadation', pos: 'n.', enDef: 'Recognition or affirmation that a person or claim is valid.', zhDef: '驗證、認可', example: 'Independent trials provided scientific validation for the hypothesis.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 170, lyric: "Lookin' for some validation" },
-      { id: 'v21', batch: 2, word: 'insidious', misspelled: 'insiduous', pos: 'adj.', enDef: 'Proceeding in a gradual, subtle way, but with harmful effects.', zhDef: '潛伏的、暗中危害的', example: 'Chronic stress can have an insidious impact on heart health.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 181, lyric: 'Insidious is blind inception' },
-      { id: 'v22', batch: 2, word: 'anguish', misspelled: 'angwish', pos: 'n.', enDef: 'Severe mental or physical pain or suffering.', zhDef: '極度痛苦、煎熬', example: 'The letters reveal the author’s quiet anguish during exile.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 263, lyric: '30 years of broken, 30 years of anguish' },
-      { id: 'v23', batch: 2, word: 'torment', misspelled: 'tormant', pos: 'n.', enDef: 'Severe physical or mental suffering.', zhDef: '折磨、苦痛', example: 'The protagonist endures years of guilt and inner torment.', song: 'HOPE', artist: 'NF', videoId: 'tsmPCi7NKrg', timestampSec: 277, lyric: '30 years of suffering, 30 years of torment' },
-      { id: 'v24', batch: 2, word: 'mayhem', misspelled: 'mayham', pos: 'n.', enDef: 'Violent or damaging disorder; chaos.', zhDef: '大混亂、騷動', example: 'A sudden power outage caused brief mayhem at the transit hub.', song: 'Not Afraid', artist: 'Eminem', videoId: 'j5-yKhDd64s', timestampSec: 30, lyric: "I'ma let you stop me from causin' mayhem" },
-      { id: 'v25', batch: 2, word: 'relapse', misspelled: 'relaps', pos: 'n./v.', enDef: 'A deterioration in health or return to a worse state after improvement.', zhDef: '復發、故態復萌', example: 'Consistent follow-up care lowers the risk of a medical relapse.', song: 'Not Afraid', artist: 'Eminem', videoId: 'j5-yKhDd64s', timestampSec: 46, lyric: 'From Infinite down to the last Relapse album...' },
-      { id: 'v26', batch: 2, word: 'subliminally', misspelled: 'subliminaly', pos: 'adv.', enDef: 'Below the threshold of conscious awareness.', zhDef: '潛意識地、下意識地', example: 'Subtle background music can subliminally shape shopper behavior.', song: 'Not Afraid', artist: 'Eminem', videoId: 'j5-yKhDd64s', timestampSec: 179, lyric: 'Admittedly I probably did it subliminally for you' },
-      { id: 'v27', batch: 2, word: 'solemnly', misspelled: 'sollemnly', pos: 'adv.', enDef: 'In a formal, dignified, and serious manner.', zhDef: '莊嚴地、鄭重地', example: 'Witnesses solemnly affirmed that their testimony was accurate.', song: 'Not Afraid', artist: 'Eminem', videoId: 'j5-yKhDd64s', timestampSec: 205, lyric: "So I solemnly swear / To always treat this roof like my daughter's" },
-      { id: 'v28', batch: 2, word: 'behold', misspelled: 'behoold', pos: 'v.', enDef: 'To see or observe something impressive or remarkable.', zhDef: '目睹、凝視', example: 'Travelers climbed before dawn to behold the valley emerging from mist.', song: 'Enemy', artist: 'Imagine Dragons x J.I.D', videoId: 'D9G1VOjN_84', timestampSec: 44, lyric: "I'm searching to behold the stories that are told" },
-      { id: 'v29', batch: 2, word: 'catastrophe', misspelled: 'catastrophy', pos: 'n.', enDef: 'An event causing great and often sudden damage or suffering.', zhDef: '大災難、浩劫', example: 'Early warning buoys helped avert a coastal catastrophe.', song: 'Enemy', artist: 'Imagine Dragons x J.I.D', videoId: 'D9G1VOjN_84', timestampSec: 152, lyric: 'I blasted off the planet rock to cause catastrophe' },
-      { id: 'v30', batch: 2, word: 'havoc', misspelled: 'havock', pos: 'n.', enDef: 'Widespread destruction or great confusion and disorder.', zhDef: '嚴重破壞、浩劫', example: 'Invasive beetles can wreak havoc on native pine forests.', song: 'Enemy', artist: 'Imagine Dragons x J.I.D', videoId: 'D9G1VOjN_84', timestampSec: 156, lyric: 'Had I thought about wreaking havoc on an opposition' },
-      { id: 'v31', batch: 2, word: 'consequence', misspelled: 'consequense', pos: 'n.', enDef: 'A result or effect of an action or condition.', zhDef: '後果、結果', example: 'Urban sprawl had the unintended consequence of fragmenting habitats.', song: 'Natural', artist: 'Imagine Dragons', videoId: '0I647GU3Jsc', timestampSec: 15, lyric: 'Nothing ever comes without a consequence or cost' },
-      { id: 'v32', batch: 2, word: 'cutthroat', misspelled: 'cutthrote', pos: 'adj.', enDef: 'Fierce and intense; involving ruthless competition.', zhDef: '競爭殘酷的、無情的', example: 'The memoir recounts her rise in the cutthroat world of publishing.', song: 'Natural', artist: 'Imagine Dragons', videoId: '0I647GU3Jsc', timestampSec: 59, lyric: 'Living your life cutthroat / You gotta be so cold' },
-      { id: 'v33', batch: 2, word: 'paranoia', misspelled: 'paranoiya', pos: 'n.', enDef: 'Unjustified suspicion and mistrust of other people.', zhDef: '偏執、多疑', example: 'Political paranoia led the regime to censor even harmless satire.', song: 'Let You Down', artist: 'NF', videoId: 'fbHbTBP_u7U', timestampSec: 42, lyric: "Paranoia, what did I do wrong this time, that's parents for you" },
-      { id: 'v34', batch: 2, word: 'linger', misspelled: 'lingger', pos: 'v.', enDef: 'To stay in a place longer than necessary; to be slow to disappear.', zhDef: '徘徊、久久不散', example: 'Questions about the study’s sample size continued to linger.', song: 'cardigan', artist: 'Taylor Swift', videoId: 'K-a8s8OLBSE', timestampSec: 167, lyric: "But I knew you'd linger like a tattoo kiss" }
-    ];
-
-    // Extra SAT distractor pool so even small custom ranges always have rich unrelated SAT words
-    const EXTRA_DISTRACTORS = [
-      { word: 'ephemeral', pos: 'adj.', enDef: 'Lasting for a very short time.', zhDef: '短暫的、轉瞬即逝的' },
-      { word: 'pragmatic', pos: 'adj.', enDef: 'Dealing with things sensibly and realistically.', zhDef: '務實的、講求實效的' },
-      { word: 'ambivalent', pos: 'adj.', enDef: 'Having mixed feelings or contradictory ideas.', zhDef: '矛盾的、猶豫不決的' },
-      { word: 'ubiquitous', pos: 'adj.', enDef: 'Present, appearing, or found everywhere.', zhDef: '無所不在的' },
-      { word: 'mitigate', pos: 'v.', enDef: 'To make less severe, serious, or painful.', zhDef: '減輕、緩和' },
-      { word: 'eloquent', pos: 'adj.', enDef: 'Fluent or persuasive in speaking or writing.', zhDef: '雄辯的、有說服力的' },
-      { word: 'skeptical', pos: 'adj.', enDef: 'Not easily convinced; having doubts or reservations.', zhDef: '懷疑的、持保留態度的' },
-      { word: 'resilient', pos: 'adj.', enDef: 'Able to withstand or recover quickly from difficult conditions.', zhDef: '有韌性的、能迅速恢復的' }
-    ];
+    // Words from the Notion "SAT" page (all lists), generated into data/notion_words.js
+    const DEFAULT_WORD_BANK = window.NOTION_WORDS || [];
 
     let appState = {
       wordBank: [],
@@ -449,7 +400,11 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.wordBank) && parsed.wordBank.length > 0) {
-            appState.wordBank = parsed.wordBank;
+            const builtIn = new Set(DEFAULT_WORD_BANK.map(w => w.word.toLowerCase()));
+            appState.wordBank = [
+              ...DEFAULT_WORD_BANK.map(x => ({ ...x })),
+              ...parsed.wordBank.filter(w => String(w.id).startsWith('notion_') && !builtIn.has(w.word.toLowerCase()))
+            ];
           } else {
             appState.wordBank = DEFAULT_WORD_BANK.map(x => ({ ...x }));
           }
@@ -546,6 +501,15 @@
       }
     }
 
+    function letterHint(word) {
+      return escapeHtml(word[0] + ' ' + word.slice(1).replace(/[a-z]/gi, '_ ')) + `（${word.length} 個字母）`;
+    }
+
+    function whereSung(item) {
+      const at = item.timeUnknown ? '秒數未定' : `約 ${formatTime(item.timestampSec)}`;
+      return `${item.artist} — ${item.song}，${at}${item.sung ? `（歌裡唱 ${item.sung}）` : ''}`;
+    }
+
     function highlightWordInLyric(lyric, word) {
       const safe = escapeHtml(lyric || '');
       if (!word) return safe;
@@ -566,7 +530,7 @@
     // 4. Completely different word #1 + its definition
     // 5. Completely different word #2 + its definition
     function buildFiveOptions(targetItem) {
-      const pool = [...appState.wordBank, ...EXTRA_DISTRACTORS].filter(
+      const pool = appState.wordBank.filter(
         w => w.word.toLowerCase() !== targetItem.word.toLowerCase()
       );
       const picked = shuffleArray(pool).slice(0, 3);
@@ -657,7 +621,7 @@
                 <span class="text-xs font-bold text-slate-900 truncate">${idx + 1}. ${escapeHtml(item.word)}</span>
                 ${isWrong ? '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0" title="曾答錯"></span>' : ''}
               </div>
-              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(item.artist)} · ${formatTime(item.timestampSec)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(item.artist)} · ${item.timeUnknown ? '秒數未定' : formatTime(item.timestampSec)}</div>
             </div>
           </label>
         `;
@@ -709,8 +673,8 @@
       const q = appState.quiz;
       const item = q.queue[q.index];
       const T = Math.max(0, parseInt(item.timestampSec, 10) || 0);
-      const clipStart = Math.max(0, T - 10);
-      const clipEnd = Math.max(clipStart + 15, T + 10);
+      const clipStart = item.clip ? item.clip[0] : Math.max(0, T - 10);
+      const clipEnd = item.clip ? item.clip[1] : Math.max(clipStart + 15, T + 10);
       const clipDuration = clipEnd - clipStart;
 
       q.phase = 'ready';
@@ -727,7 +691,9 @@
       document.getElementById('quizScoreBadge').textContent = `答對：${correctCount}`;
       document.getElementById('quizSongLabel').textContent = `${item.artist || 'Popular Song'} — ${item.song || 'MV'}`;
       document.getElementById('quizWindowBadge').textContent = `片段 ${formatTime(clipStart)} → ${formatTime(clipEnd)}（${clipDuration} 秒）`;
-      document.getElementById('ytOverlaySub').textContent = `目標單字出現於 ${formatTime(T)}，將播放前後 10 秒共 ${clipDuration} 秒`;
+      document.getElementById('ytOverlaySub').textContent = item.timeUnknown
+        ? '這首還不知道唱到單字的秒數，會從頭播 20 秒，可能聽不到單字'
+        : `目標單字約在 ${formatTime(T)}，將播放 ${clipDuration} 秒`;
 
       const thumbEl = document.getElementById('ytThumbBg');
       thumbEl.src = `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
@@ -745,7 +711,7 @@
       document.getElementById('btnOpenYtFallback').href = `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}&t=${clipStart}s`;
 
       document.getElementById('maskedHintBox').classList.add('hidden');
-      document.getElementById('maskedHintText').innerHTML = maskWordInLyric(item.lyric, item.word);
+      document.getElementById('maskedHintText').innerHTML = item.lyric ? maskWordInLyric(item.lyric, item.word) : letterHint(item.word);
 
       document.getElementById('optionsLockedBanner').classList.remove('hidden');
       document.getElementById('optionsList').classList.add('hidden');
@@ -1005,7 +971,7 @@
       if (isCorrect) {
         panel.className = 'mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50 space-y-3';
         titleEl.className = 'text-sm sm:text-base font-extrabold text-emerald-800';
-        titleEl.textContent = `答對了！就是 ${item.word}（${item.zhDef}）`;
+        titleEl.textContent = `答對了！就是 ${item.word}（${item.zhDef || item.enDef}）`;
         detailEl.className = 'text-xs sm:text-sm text-emerald-900 leading-relaxed';
         detailEl.textContent = '你成功避開了拼字陷阱與錯誤解釋陷阱，記憶非常扎實！';
       } else {
@@ -1017,14 +983,14 @@
           detailEl.textContent = `正確拼法是「${item.word}」，而不是「${chosen.word}」。已幫你加入待複習錯題。`;
         } else if (chosen.type === 'wrong_def') {
           titleEl.textContent = '答錯了！你踩到了「正確單字但解釋錯誤」陷阱';
-          detailEl.textContent = `單字確實是「${item.word}」，但正確意思應為「${item.zhDef}（${item.enDef}）」。已加入待複習錯題。`;
+          detailEl.textContent = `單字確實是「${item.word}」，但正確意思應為「${item.zhDef ? item.zhDef + '，' : ''}${item.enDef}」。已加入待複習錯題。`;
         } else {
           titleEl.textContent = '答錯了！這是完全不同的干擾單字';
-          detailEl.textContent = `這段歌詞出現的單字是「${item.word}」（${item.zhDef}），而不是「${chosen.word}」。已加入待複習錯題。`;
+          detailEl.textContent = `這段歌詞出現的單字是「${item.word}」（${item.zhDef || item.enDef}），而不是「${chosen.word}」。已加入待複習錯題。`;
         }
       }
 
-      document.getElementById('feedbackLyric').innerHTML = highlightWordInLyric(item.lyric, item.word);
+      document.getElementById('feedbackLyric').innerHTML = item.lyric ? highlightWordInLyric(item.lyric, item.word) : escapeHtml(whereSung(item));
       document.getElementById('feedbackExample').textContent = item.example || '—';
       document.getElementById('nextBtnLabel').textContent = q.index + 1 >= q.queue.length ? '查看成績診斷' : '下一題';
       panel.classList.remove('hidden');
@@ -1067,9 +1033,9 @@
               <div class="flex items-center gap-2">
                 ${statusBadge}
                 <span class="font-bold text-slate-900">${escapeHtml(r.item.word)}</span>
-                <span class="text-xs text-slate-500">${escapeHtml(r.item.pos)} · ${escapeHtml(r.item.zhDef)}</span>
+                <span class="text-xs text-slate-500">${escapeHtml(r.item.pos)} · ${escapeHtml(r.item.zhDef || r.item.enDef)}</span>
               </div>
-              <p class="text-xs text-slate-600 italic">${escapeHtml(r.item.artist)} — ${escapeHtml(r.item.song)}: “${escapeHtml(r.item.lyric)}”</p>
+              <p class="text-xs text-slate-600 italic">${escapeHtml(r.item.artist)} — ${escapeHtml(r.item.song)}: ${r.item.lyric ? '“' + escapeHtml(r.item.lyric) + '”' : ''}</p>
             </div>
             <a href="${ytLink}" target="_blank" rel="noopener noreferrer"
                class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200 transition">
@@ -1175,7 +1141,7 @@
         } else {
           const newItem = {
             id: 'notion_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            batch: 3,
+            batch: 0,
             word: wordClean,
             misspelled: autoMisspell(wordClean),
             pos,
@@ -1204,6 +1170,7 @@
       document.getElementById('notionImportModal').classList.add('hidden');
       document.getElementById('notionPasteInput').value = '';
       document.getElementById('notionCsvFile').value = '';
+      document.getElementById('listUpTo').value = '';
       renderSetup();
       showToast(`成功從 Notion 同步 ${imported} 筆含 MV 時間軸的單字！`);
     }
@@ -1211,6 +1178,21 @@
     // Event Wiring
     document.addEventListener('DOMContentLoaded', () => {
       loadSavedData();
+
+      // Cumulative range: picking k selects every word in List 1 to List k
+      const listNums = [...new Set((window.NOTION_WORDS || []).map(w => w.batch))].sort((a, b) => a - b);
+      document.getElementById('bankRange').textContent = listNums.length ? `${listNums[0]}–${listNums[listNums.length - 1]}` : '';
+      const wordsUpTo = k => appState.wordBank.filter(w => w.batch >= 1 && w.batch <= k);
+      const listUpTo = document.getElementById('listUpTo');
+      listUpTo.innerHTML = '<option value="">選 List 1–k</option>' + listNums.map(k =>
+        `<option value="${k}">List ${k === 1 ? '1' : `1–${k}`}（${wordsUpTo(k).length} 字）</option>`
+      ).join('');
+      listUpTo.addEventListener('change', () => {
+        const k = parseInt(listUpTo.value, 10);
+        if (!k) return;
+        appState.selectedIds = new Set(wordsUpTo(k).map(w => w.id));
+        renderSetup();
+      });
       renderSetup();
 
       // Preset range buttons
@@ -1219,10 +1201,6 @@
           const p = btn.getAttribute('data-preset');
           if (p === 'all') {
             appState.selectedIds = new Set(appState.wordBank.map(w => w.id));
-          } else if (p === 'batch1') {
-            appState.selectedIds = new Set(appState.wordBank.filter(w => w.batch === 1).map(w => w.id));
-          } else if (p === 'batch2') {
-            appState.selectedIds = new Set(appState.wordBank.filter(w => w.batch === 2).map(w => w.id));
           } else if (p === 'wrong') {
             if (appState.wrongHistoryIds.size === 0) {
               showToast('目前還沒有錯題紀錄！');
@@ -1232,6 +1210,7 @@
           } else if (p === 'none') {
             appState.selectedIds = new Set();
           }
+          listUpTo.value = '';
           renderSetup();
         });
       });
@@ -1244,6 +1223,7 @@
         document.getElementById('rangeFrom').value = from;
         document.getElementById('rangeTo').value = to;
         appState.selectedIds = new Set(appState.wordBank.slice(from - 1, to).map(w => w.id));
+        listUpTo.value = '';
         renderSetup();
         showToast(`已選定第 ${from} 到第 ${to} 個單字（共 ${to - from + 1} 字）`);
       });
@@ -1254,6 +1234,7 @@
         if (!id) return;
         if (e.target.checked) appState.selectedIds.add(id);
         else appState.selectedIds.delete(id);
+        listUpTo.value = '';
         document.getElementById('setupStatSelected').textContent = appState.selectedIds.size;
       });
 
@@ -1342,8 +1323,9 @@
         appState.wrongHistoryIds = new Set();
         saveData();
         document.getElementById('notionImportModal').classList.add('hidden');
+        listUpTo.value = '';
         renderSetup();
-        showToast('已重設回預設 34 個驗證 MV 單字');
+        showToast('已重設回 Notion 題庫');
       });
     });
   </script>
